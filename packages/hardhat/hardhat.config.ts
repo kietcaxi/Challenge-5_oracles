@@ -89,7 +89,9 @@ export default defineConfig({
     },
     sepolia: {
       type: "http",
-      url: `https://eth-sepolia.g.alchemy.com/v2/${providerApiKey}`,
+      url: "https://ethereum-sepolia-rpc.publicnode.com",
+      // Fixed low price (0.05 gwei): Sepolia base fee is tiny and testnet ETH is scarce
+      gasPrice: 50_000_000,
       accounts: [deployerPrivateKey],
     },
     optimism: {

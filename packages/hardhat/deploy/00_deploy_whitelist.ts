@@ -1,5 +1,6 @@
 import { artifacts, deployScript } from "../rocketh/deploy.js";
 import { fetchPriceFromUniswap } from "../scripts/fetchPriceFromUniswap.js";
+import { isLocalNetwork, waitForRpc } from "../scripts/waitForRpc.js";
 
 /**
  * Deploys a WhitelistOracle contract and creates SimpleOracle instances through it.
@@ -20,8 +21,10 @@ export default deployScript(
       args: [],
     });
 
+    if (whitelistOracle.newlyDeployed) await waitForRpc(env.name);
+
     // Skip the rest of the setup if we are on a live network
-    if (env.name === "default" || env.name === "localhost") {
+    if (isLocalNetwork(env.name)) {
       // Use the hardhat node's own accounts as oracle owners: deployer + the first 9 unnamed accounts.
       const nodeOwners = [deployer, ...env.unnamedAccounts.slice(0, 9)] as `0x${string}`[];
 

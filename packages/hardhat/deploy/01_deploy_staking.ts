@@ -1,4 +1,5 @@
 import { artifacts, deployScript } from "../rocketh/deploy.js";
+import { waitForRpc } from "../scripts/waitForRpc.js";
 
 export default deployScript(
   async env => {
@@ -12,12 +13,16 @@ export default deployScript(
       args: [],
     });
 
+    if (oraDeployment.newlyDeployed) await waitForRpc(env.name);
+
     console.log("Deploying StakingOracle (wired to ORA)...");
     const stakingDeployment = await env.deploy("StakingOracle", {
       account: deployer,
       artifact: artifacts.StakingOracle,
       args: [oraDeployment.address],
     });
+
+    if (stakingDeployment.newlyDeployed) await waitForRpc(env.name);
 
     const stakingOracleAddress = stakingDeployment.address;
     console.log("StakingOracle deployed at:", stakingOracleAddress);
@@ -34,6 +39,7 @@ export default deployScript(
         args: [stakingOracleAddress],
         account: deployer,
       });
+      await waitForRpc(env.name);
     }
 
     console.log("ORA deployed at:", oraDeployment.address);
